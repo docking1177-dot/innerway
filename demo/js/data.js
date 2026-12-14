@@ -33,7 +33,7 @@
       tint: '#9A7B60',           // 陶土
       tintSoft: '#F0E4D3',
       engine: 'mbti',
-      open: true,
+      open: false,
       demo: true,
       bankVersion: 2,            // v2 = 48 题原创题本（基于荣格《心理类型》四维框架，非官方 MBTI® 量表）
       duration: '48 题 · 约 8–12 分钟',
@@ -48,7 +48,7 @@
       tint: '#77836B',           // 鼠尾草绿
       tintSoft: '#E4E7D9',
       engine: 'holland',
-      open: true,
+      open: false,
       demo: true,
       bankVersion: 1,            // v1 = O*NET Interest Profiler（按 Career Exploration Tools License 许可使用/改编，须保留版权与商标声明）
       duration: '60 题 · 约 8–12 分钟',
@@ -63,7 +63,7 @@
       tint: '#8A6E8C',           // 低饱和紫灰
       tintSoft: '#EAE2EA',
       engine: 'darktriad',
-      open: true,
+      open: false,
       demo: false,
       duration: '27 题 · 约 5 分钟',
       tag: 'SD3 · 27 题',
@@ -107,7 +107,7 @@
       tint: '#A9826A',           // 沙陶
       tintSoft: '#F0E3D6',
       engine: 'repression',
-      open: true,
+      open: false,
       demo: true,
       bankVersion: 1,
       duration: '126 题 · 约 25–40 分钟',

@@ -201,7 +201,7 @@
       '    <label class="label" for="codeInput">专属激活码</label>' +
       '    <div class="code-input-wrap">' +
       '      <span data-icon="key-round"></span>' +
-      '      <input class="input" id="codeInput" placeholder="IW-MBTI-XXXXXXXX" autocomplete="off" spellcheck="false">' +
+      '      <input class="input" id="codeInput" placeholder="IW-XXXXXXXXXX" autocomplete="off" spellcheck="false">' +
       '    </div>' +
       '    <div class="field-err" id="codeErr"></div>' +
       '    <div class="modal-actions">' +
@@ -298,7 +298,7 @@
   function openCategory(catId) {
     const cat = D.getCategory(catId);
     if (!cat) return;
-    if (!cat.open) { toast('「' + cat.name + '」筹备中，敬请期待', 'err'); return; }
+    if (!cat.open) { toast('该测评已下架，请选择其他体验。'); return; }
     if (categoryOpening) return;
     categoryOpening = true;
     closeAllModals();
@@ -335,7 +335,7 @@
       '      <ul class="ci-notice-list">' +
       '        <li><b>一码一设备</b>：体验码激活后即与当前设备绑定，其他设备无法使用；更换设备需联系购买渠道解绑。</li>' +
       '        <li><b>AI 解读次数</b>：每份完成的测评可生成 <b>1 次</b> AI 深度解读，生成成功即用尽、不提供重新生成；生成失败可重试，重试不扣次数。</li>' +
-      '        <li><b>聚合解读</b>：完成全部 9 个门类后，额外获得 <b>1 次</b>「完整人格档案」聚合解读（每台设备限 1 次，不提供重新生成）。</li>' +
+      '        <li><b>聚合解读</b>：完成全部 5 个门类后，额外获得 <b>1 次</b>「完整人格档案」聚合解读（每台设备限 1 次，不提供重新生成）。</li>' +
       '        <li><b>退款政策</b>：体验码属一次性数字内容，<b>激活后不支持退款</b>；尚未激活的码请通过原购买渠道处理。</li>' +
       '        <li><b>内容性质</b>：测评与解读仅供自我探索参考，不构成医疗或心理诊断建议。</li>' +
       '      </ul>' +
@@ -1121,7 +1121,10 @@
       A.getMyActive(state.deviceId),
       A.getMyResults(state.deviceId)
     ]);
-    const active = activeRes.data || [];
+    const active = (activeRes.data || []).filter(function (item) {
+      const cat = D.getCategory(item.categoryId);
+      return cat && cat.open;
+    });
     const results = resultRes.data || [];
 
     // 继续测评条
@@ -1142,7 +1145,7 @@
     // 平台概况（数字随演示数据动态生成，不使用虚构统计）
     const openCount = D.CATEGORIES.filter(function (c) { return c.open; }).length;
     const statsHtml = '<div class="stats-band stagger">' +
-      '<div class="stat-cell"><span class="stat-num">' + D.CATEGORIES.length + '</span>' +
+      '<div class="stat-cell"><span class="stat-num">' + openCount + '</span>' +
       '<span class="stat-label"><span data-icon="layers"></span>在架测评门类</span></div>' +
       '<div class="stat-cell"><span class="stat-num">' + openCount + '</span>' +
       '<span class="stat-label"><span data-icon="sparkles"></span>即刻可测（演示题库）</span></div>' +
@@ -1171,7 +1174,7 @@
       '</a>';
 
     // 门类卡片
-    const catHtml = D.CATEGORIES.map(function (c) {
+    const catHtml = openCats.map(function (c) {
       const locked = !c.open;
       const featured = !locked && c.featured;
       return '<button type="button" class="cat-card' + (locked ? ' locked' : '') + (featured ? ' featured' : '') + '" data-cat="' + c.id + '" ' + (locked ? 'aria-disabled="true"' : '') + '>' +
@@ -1191,7 +1194,7 @@
 
     // 核心优势
     const FEATURES = [
-      { no: '01', icon: 'book-open', tint: '#9A7B60', soft: '#F0E4D3', title: '清晰标注来源', text: 'MBTI 性格类型为自研 48 题题本（已标注非官方）；霍兰德为 O*NET® 授权编译；其余改编/译制量表均已在题本、报告与文档中标注来源与授权口径。' },
+      { no: '01', icon: 'book-open', tint: '#9A7B60', soft: '#F0E4D3', title: '清晰标注来源', text: '开始前可先阅读各测评的来源和用途。' },
       { no: '02', icon: 'shield-check', tint: '#77836B', soft: '#E4E7D9', title: '凭码使用 · 隐私克制', text: '免注册、免登录即可测评；' + DATA_NOTE + '。' },
       { no: '03', icon: 'save-check', tint: '#B08D57', soft: '#F1E7CE', title: '即答即存 · 随时续答', text: '每一题的选择都会自动保存，中途退出、误关页面都不必重来，回来即可继续。' },
       { no: '04', icon: 'file-text', tint: '#7D8A97', soft: '#E1E6EA', title: '报告随设备存档', text: '完成后自动生成类型代码、维度图表与解读，报告按设备存档，可随时回看。' }
@@ -1209,7 +1212,7 @@
       { q: '一张专属码可以在多台设备使用吗？', a: '不可以。体验码首次激活即与当前设备绑定，防止同一份码在多个设备流转。如需换设备，请联系发放渠道处理。' },
       { q: '中途退出或误关页面会丢失进度吗？', a: '不会。每道题选择都会自动保存，中途退出、误关页面都不必重来，回来即可继续。' },
       { q: '测评结果如何查看与保存？', a: '完成全部题目后自动生成报告，包含类型代码、维度图表与解读，并按设备存档。首页「往期报告」可随时回看。' },
-      { q: '这些测评专业吗？', a: '在架测评均采用经典框架与公开量表的授权中文编译或本土化改编，题本已逐条标注来源与授权口径（如霍兰德为 O*NET® 授权编译版）。报告仅供自我探索参考，不构成医疗或心理诊断。' }
+      { q: '如何理解测评结果？', a: '结果仅供自我探索，不构成医疗或心理诊断。' }
     ];
     const faqHtml = FAQS.map(function (f, i) {
       return '<details class="faq-item"' + (i === 0 ? ' open' : '') + '>' +
@@ -1263,7 +1266,7 @@
       '    <p class="sec-sub">点击门类开始。首次使用需输入专属激活码；绑定后再次进入可直接继续。</p>' +
       '  </div>' +
       '  <div class="cat-grid stagger">' + catHtml + '</div>' +
-      '  <div class="cat-note"><span data-icon="layers"></span>心理健康自评（PHQ-9 + GAD-7 · 完整 16 题）、大五人格（IPIP-NEO-120）与暗黑人格（SD3）完整版现已可测，题本均逐条收录、未增删；来源与授权口径见各报告页脚。' +
+      '  <div class="cat-note"><span data-icon="layers"></span>心理健康自评（PHQ-9 + GAD-7 · 完整 16 题）和大五人格（IPIP-NEO-120）完整版现已可测，题本均逐条收录、未增删；来源与授权口径见各报告页脚。' +
       '  <a class="link-like" href="#faq">查看常见问题</a></div>' +
       '</div>' +
       reportHtml +
@@ -2418,7 +2421,7 @@
       '    <p class="privacy-sec-title"><span data-icon="book-open"></span>二、量表来源与版权口径</p>' +
       '    <ul class="privacy-list">' +
       '      <li>各门类的量表出处、授权口径与非诊断声明，均已在门类卡片、作答提示与报告页脚逐条标注。</li>' +
-      '      <li>MBTI 为沿用四字母命名的<b>自研题本（非 MBTI® 官方测评）</b>；霍兰德为美国劳工部 O*NET® Interest Profiler 授权中文编译；IPIP-NEO-120 与 PHQ-9/GAD-7 为公共领域中文版；SD3 / SRI / 控制欲改编版口径见各报告页脚。</li>' +
+      '      <li>各项测评的题本来源和适用范围见测评介绍及报告说明。</li>' +
       '    </ul>' +
       '    <p class="privacy-sec-title"><span data-icon="info-circle"></span>三、免责声明</p>' +
       '    <ul class="privacy-list">' +
@@ -2460,12 +2463,12 @@
           : '');
     }
     if (extra.serverMode) {
-      return '<p class="arch-ai-intro">将你已完成的项目交由 AI 综合，输出一份约 800–1000 字的「完整人格档案」：稳定内核、情境性表现、测评间的印证与张力、可执行的成长方向。生成内容保存在服务端；完成全部 ' + (extra.total || 9) + ' 个门类后解锁，每台设备限 <b>1 次</b>，用后即止。</p>' +
+      return '<p class="arch-ai-intro">将你已完成的项目交由 AI 综合，输出一份约 800–1000 字的「完整人格档案」：稳定内核、情境性表现、测评间的印证与张力、可执行的成长方向。生成内容保存在服务端；完成全部 ' + (extra.total || D.CATEGORIES.filter(c => c.open).length) + ' 个门类后解锁，每台设备限 <b>1 次</b>，用后即止。</p>' +
         '<div class="ai-actions" style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">' +
         '  <button type="button" class="btn btn-primary" data-act="pf-run"><span data-icon="sparkles"></span>用 AI 生成完整人格档案</button>' +
         '  <button type="button" class="btn btn-ghost" data-act="ai-settings"><span data-icon="key-round"></span>AI 设置（高级）</button></div>';
     }
-    return '<p class="arch-ai-intro">将你已完成的全部测评（性格、兴趣、动机与防御、人格暗面、大五、心理健康自评）交由 AI 综合，输出一份约 800–1000 字的「完整人格档案」：稳定内核、情境性表现、测评间的印证与张力、可执行的成长方向。生成内容保存在本机，可随时重新生成。</p>' +
+    return '<p class="arch-ai-intro">将你已完成的全部测评交由 AI 综合，输出一份约 800–1000 字的「完整人格档案」：稳定内核、情境性表现、测评间的印证与张力、可执行的成长方向。生成内容保存在本机，可随时重新生成。</p>' +
       '<div class="ai-actions" style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">' +
       '  <button type="button" class="btn btn-primary" data-act="pf-run"><span data-icon="sparkles"></span>用 AI 生成完整人格档案</button>' +
       '  <button type="button" class="btn btn-ghost" data-act="ai-settings"><span data-icon="key-round"></span>AI 设置（高级）</button></div>';
@@ -2486,7 +2489,7 @@
     const repaint = function () { mountArchiveAi(ctx); };
 
     const run = function () {
-      if (!unlocked) { toast(serverMode ? ('请先完成全部 ' + (ctx.total || 9) + ' 个门类') : '请先完成全部测评', 'err'); return; }
+      if (!unlocked) { toast(serverMode ? ('请先完成全部 ' + (ctx.total || D.CATEGORIES.filter(c => c.open).length) + ' 个门类') : '请先完成全部测评', 'err'); return; }
       if (!AI) return;
       let payload = null;
       try { payload = AI.buildProfilePayload(ctx.results, ctx.cats); } catch (e) { payload = { count: ctx.results.length, items: [], mentalAlert: false }; }
@@ -2662,6 +2665,8 @@
       return;
     }
     if (r.name === 'quiz') {
+      const requested = D.getCategory(r.catId);
+      if (!requested || !requested.open) { location.hash = '#/'; toast('该测评已下架，请选择其他体验。'); return; }
       // 刷新恢复：查找该设备在此门类的进行中绑定
       try {
         const active = await A.getMyActive(state.deviceId);

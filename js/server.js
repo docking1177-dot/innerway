@@ -52,7 +52,7 @@
     if (ver === SEED_VERSION) return;
     // 演示预置：每个开放门类预生成若干"已售出未激活"的码
     const codes = [];
-    ['mbti', 'holland'].forEach(function (cid) {
+    ['tat', 'spatial'].forEach(function (cid) {
       for (let i = 0; i < 3; i++) {
         codes.push({
           code: makeCode(cid.toUpperCase()),

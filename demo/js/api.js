@@ -63,8 +63,13 @@
   };
 
   /* ---------------- 本地模拟通道（本地/Pages 模式） ---------------- */
+  function isClosed(id) {
+    const cat = global.Innerway.data.getCategory(id);
+    return !cat || !cat.open;
+  }
   const localApi = {
     validateCode: async function (payload) {
+      if (isClosed(payload.categoryId)) return err('CATEGORY_CLOSED', '该测评已下架');
       await net();
       const code = S.findCode(payload.code);
       if (!code) return err('CODE_NOT_FOUND', '该专属码不存在，请核对后重新输入。');
@@ -98,7 +103,7 @@
           hasResult: !!(c.resultId && S.getResult(c.resultId)), resultId: c.resultId || null,
           current: prog ? prog.current : 0, updatedAt: prog ? prog.updatedAt : c.activatedAt
         };
-      }).filter(function (i) { return !i.hasResult; }).sort(function (a, b) { return b.updatedAt - a.updatedAt; }));
+      }).filter(function (i) { return !i.hasResult && !isClosed(i.categoryId); }).sort(function (a, b) { return b.updatedAt - a.updatedAt; }));
     },
     getMyResults: async function (deviceId) {
       await net();
@@ -152,6 +157,7 @@
       });
     },
     saveProgress: async function (payload) {
+      if (isClosed(payload.categoryId)) return err('CATEGORY_CLOSED', '该测评已下架');
       await delay(120);
       S.saveProgress({
         code: payload.code.toUpperCase().trim(), categoryId: payload.categoryId, deviceId: payload.deviceId,
@@ -168,6 +174,7 @@
       return ok({ current: rec.current, answers: rec.answers, variant: rec.variant || null, updatedAt: rec.updatedAt });
     },
     submitResult: async function (payload) {
+      if (isClosed(payload.categoryId)) return err('CATEGORY_CLOSED', '该测评已下架');
       await net();
       const codeRec = S.findCode(payload.code);
       if (!codeRec) return err('CODE_NOT_FOUND', '专属码不存在');
